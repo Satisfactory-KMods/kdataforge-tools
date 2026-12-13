@@ -173,26 +173,44 @@ impl Sources {
     }
 }
 
+#[cfg(all(test, windows))]
+pub(crate) fn file_url_spellings(path: &Path) -> (Url, Url) {
+    let plain = Url::from_file_path(path).unwrap();
+    let (drive, tail) = plain
+        .as_str()
+        .strip_prefix("file:///")
+        .and_then(|path| path.split_once(':'))
+        .expect("fixture path must have a Windows drive");
+    let vscode = Url::parse(&format!("file:///{}%3A{tail}", drive.to_ascii_lowercase())).unwrap();
+    (plain, vscode)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn keys_ignore_drive_case_separators_and_the_verbatim_prefix() {
-        let a = key_insensitive(Path::new(r"C:\Modding\DataForge\x.yml"));
-        assert_eq!(a, key_insensitive(Path::new("c:/modding/dataforge/x.yml")));
+        let a = key_insensitive(Path::new(r"D:\Modding\Repo\DataForge\x.yml"));
         assert_eq!(
             a,
-            key_insensitive(Path::new(r"\\?\C:\Modding\DataForge\x.yml"))
+            key_insensitive(Path::new("d:/Modding/Repo/dataforge/x.yml"))
         );
-        assert_ne!(a, key_insensitive(Path::new(r"C:\Modding\DataForge\y.yml")));
+        assert_eq!(
+            a,
+            key_insensitive(Path::new(r"\\?\D:\Modding\Repo\DataForge\x.yml"))
+        );
+        assert_ne!(
+            a,
+            key_insensitive(Path::new(r"D:\Modding\Repo\DataForge\y.yml"))
+        );
     }
 
     #[cfg(windows)]
     #[test]
     fn code_oss_and_plain_urls_name_the_same_buffer() {
-        let vscode = Url::parse("file:///c%3A/Modding/DataForge/Pack/x.yml").unwrap();
-        let plain = Url::parse("file:///C:/Modding/DataForge/Pack/x.yml").unwrap();
+        let fixture = tempfile::tempdir().unwrap();
+        let (plain, vscode) = file_url_spellings(&fixture.path().join("DataForge/Pack/x.yml"));
         let (a, b) = (path_of(&vscode).unwrap(), path_of(&plain).unwrap());
         assert_eq!(key(&a), key(&b));
         let mut buffers = Buffers::default();

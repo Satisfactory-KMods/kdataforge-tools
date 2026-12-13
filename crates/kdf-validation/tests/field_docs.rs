@@ -530,7 +530,7 @@ fn value_groups_exist() {
 fn documentation_links_point_to_existing_pages() {
     let docs_dir = std::env::var_os("KDF_DOCS_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("C:/Modding/KModsDocs/content/docs/kdataforge"));
+        .unwrap_or_else(|| PathBuf::from("D:/Modding/Repo/KModsDocs/content/docs/kdataforge"));
     let live = docs_dir.is_dir();
     let mut slugs: HashMap<String, HashSet<String>> = HashMap::new();
     let mut problems = Vec::new();

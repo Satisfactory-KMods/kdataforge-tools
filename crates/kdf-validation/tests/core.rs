@@ -19,6 +19,52 @@ fn manifest(path: &Path, extra: &str) {
 }
 
 #[test]
+fn root_schema_url_is_metadata_but_content_urls_are_denied() {
+    let path = Path::new("remote.cdo.yml");
+    let options = LintOptions::default();
+    let metadata = "\
+$schema: https://example.invalid/unregistered.schema.yml
+type: cdo
+patches:
+  - target: Desc_Water
+    properties:
+      mResourceSinkPoints: 0
+";
+
+    let result = validate_document(path, metadata, &options).unwrap();
+    assert!(
+        !result
+            .diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.severity == Severity::Error),
+        "{:#?}",
+        result.diagnostics
+    );
+
+    for key in ["mDisplayName", "$schema"] {
+        let content =
+            format!("{metadata}      {key}: https://example.invalid/unregistered.schema.yml\n");
+        let result = validate_document(path, &content, &options).unwrap();
+        let denied = result
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.code == "semantic.denied-text-value")
+            .count();
+        assert_eq!(denied, 1, "{:#?}", result.diagnostics);
+    }
+
+    let local_schema = metadata.replace(
+        "https://example.invalid/unregistered.schema.yml",
+        "file:///schema.yml",
+    );
+    let result = validate_document(path, &local_schema, &options).unwrap();
+    assert!(result
+        .diagnostics
+        .iter()
+        .any(|diagnostic| diagnostic.code == "semantic.denied-text-value"));
+}
+
+#[test]
 fn registry_contains_all_canonical_types_and_pack() {
     let registry = SchemaRegistry::new(&LintOptions::default()).unwrap();
     let kinds = registry.kinds();

@@ -441,7 +441,7 @@ fn datapack_without_cold_catalog_uses_the_builtin_one() {
 }
 
 /// The built-in catalog is a copy of the plugin resource; when the plugin checkout is next to
-/// this repository (the usual layout under `C:\Modding`) both must stay equal.
+/// this repository (the usual layout under `D:\Modding\Repo`) both must stay equal.
 #[test]
 fn builtin_cold_catalog_matches_the_plugin_resource() {
     let builtin = kdf_validation::builtin_catalog();

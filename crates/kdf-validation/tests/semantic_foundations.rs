@@ -77,14 +77,10 @@ quickSwitchGroups:
 }
 
 #[test]
-fn current_runtime_script_manifest_and_sdk_starter_validate() {
+fn script_manifests_validate_without_an_extension_install() {
     let starter = include_str!("fixtures/scripts/typed-starter.pack.yml");
     let result =
         validate_document(Path::new("pack.yml"), starter, &LintOptions::default()).unwrap();
-    assert!(result.ok, "{:?}", result.diagnostics);
-    let sdk = include_str!("../../../extension/sdk/kdataforgejs/template/DataForge/pack.yml")
-        .replace("{{ref}}", "SdkStarter");
-    let result = validate_document(Path::new("pack.yml"), &sdk, &LintOptions::default()).unwrap();
     assert!(result.ok, "{:?}", result.diagnostics);
     for aliases in [
         "classes: [/Script/Engine.Actor]",

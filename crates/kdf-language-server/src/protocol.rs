@@ -989,14 +989,13 @@ mod tests {
 
     #[test]
     fn edits_name_open_documents_like_the_client() {
-        let plain = Url::parse("file:///C:/Modding/DataForge/x.yml").unwrap();
-        let vscode = Url::parse("file:///c%3A/Modding/DataForge/x.yml").unwrap();
         let mut open = HashMap::new();
-        if let Some(path) = docs::path_of(&vscode) {
+        #[cfg(windows)]
+        {
+            let fixture = tempfile::tempdir().unwrap();
+            let (plain, vscode) = docs::file_url_spellings(&fixture.path().join("DataForge/x.yml"));
+            let path = docs::path_of(&vscode).unwrap();
             open.insert(docs::key(&path), vscode.clone());
-        }
-        // Where the file URL names a Windows drive, the plain spelling maps to the client's.
-        if cfg!(windows) {
             assert_eq!(client_url(plain, &open), vscode);
         }
         let other = Url::parse("file:///elsewhere/y.yml").unwrap();

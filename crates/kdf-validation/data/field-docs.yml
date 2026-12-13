@@ -4000,24 +4000,24 @@ kinds:
   pack:
     "scripts":
       summary: "Explicit runtime script entries."
-      description: "Scripts run only when declared. Runtime generates IDs from pack ref and entry; capabilities belong in TypeScript meta."
+      description: "Scripts run only when declared. Runtime generates IDs from pack ref and entry; the language provider defines source-level capabilities."
       type: "list of script entries"
       examples:
         - title: Runtime script manifest fragment
           partial: true
           yaml: |
             scripts:
-              - language: kmods.typescript
-                entry: scripts/main.ts
+              - language: example.language
+                entry: scripts/main.example
       docs: "features/conditions-and-packs#packyml-the-pack-manifest"
     "scripts[].language":
       summary: "Registered script language."
-      description: "Language IDs contain dot-separated ASCII identifier segments. KDataForgeJS registers kmods.typescript."
+      description: "Language IDs contain dot-separated ASCII identifier segments. Select a language registered by an installed provider."
       type: "string"
       examples:
         - title: Runtime script manifest fragment
           partial: true
-          yaml: "language: kmods.typescript"
+          yaml: "language: example.language"
       docs: "features/conditions-and-packs#packyml-the-pack-manifest"
     "scripts[].languageVersion":
       summary: "Registered language ABI version."
@@ -4030,12 +4030,12 @@ kinds:
       docs: "features/conditions-and-packs#packyml-the-pack-manifest"
     "scripts[].entry":
       summary: "Pack-relative entry source path."
-      description: "Portable relative path without traversal or device names. KDataForgeJS requires scripts/main.ts."
+      description: "Portable relative path without traversal or device names. The selected provider can impose additional entry path rules."
       type: "file path"
       examples:
         - title: Runtime script manifest fragment
           partial: true
-          yaml: "entry: scripts/main.ts"
+          yaml: "entry: scripts/main.example"
       docs: "features/conditions-and-packs#packyml-the-pack-manifest"
     "scripts[].realm":
       summary: "Realm execution policy."

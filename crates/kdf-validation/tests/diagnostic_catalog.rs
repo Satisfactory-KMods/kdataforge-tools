@@ -23,6 +23,7 @@ fn catalog() -> Vec<(String, String)> {
 }
 
 fn emitted_codes() -> BTreeSet<String> {
+    let test_module = Regex::new(r"(?m)^#\[cfg\(test\)\]\s+mod\s+").unwrap();
     let pattern = Regex::new(
         r#""((?:config|template|setting|property|pack)\.[a-z]+(?:-[a-z]+)*|datapack\.unknown-class|schema\.(?:unknown-type|duplicate-type|builtin-shadow)|provider\.(?:duplicate-prefix|builtin-shadow))""#,
     )
@@ -35,8 +36,8 @@ fn emitted_codes() -> BTreeSet<String> {
             continue;
         }
         let text = fs::read_to_string(&path).unwrap();
-        // Skip test modules: only production code counts.
-        let production = text.split("#[cfg(test)]").next().unwrap();
+        // A test-only constant can precede production diagnostics. Stop at the test module.
+        let production = test_module.split(&text).next().unwrap();
         for capture in pattern.captures_iter(production) {
             // `pack.yml` is the manifest file name, not a diagnostic code.
             if &capture[1] != "pack.yml" {

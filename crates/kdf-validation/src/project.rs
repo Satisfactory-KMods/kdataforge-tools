@@ -1161,6 +1161,7 @@ fn check_document_references(
     result
         .diagnostics
         .extend(refs::check_document(env, working, &outcome.conflicts));
+    crate::pack_rules::check_text_values(&env.reporter(), env.index, working, result);
 }
 
 fn is_yaml(path: &Path) -> bool {

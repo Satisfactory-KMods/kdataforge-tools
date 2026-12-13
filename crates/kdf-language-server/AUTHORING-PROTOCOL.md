@@ -285,10 +285,7 @@ warnings-as-errors.
 exclusive alias `classes` (max 64 unique paths), and `imports` (max 64). Imports require
 `key,kind,path` plus `sha256` or alias `digest`; kinds are yaml/structured/text/binary/image/audio.
 Portable paths reject traversal, Windows device names, empty segments and case-folded import
-collisions. KDataForgeJS requires `entry: scripts/main.ts`. Explicit `id`, `capabilities` and
+collisions. The legacy `kmods.typescript` manifest format requires `entry: scripts/main.ts`. Explicit `id`, `capabilities` and
 unknown extension-only keys are rejected. `contributer` remains optional at runtime.
 
-The copied runtime TypedStarter manifest is tested. The extension SDK template is valid after
-rendering its `{{ref}}` placeholder. The upstream runtime sample's separate `example.yml` is
-import data without a root type: whole-pack lint still reports `semantic.missing-type`, matching
-the runtime loader's skip/warning behavior; validation does not silently invent a document type.
+Manifest tests use crate-local fixtures. Whole-pack lint reports `semantic.missing-type` for import data without a root type; validation does not invent a document type.

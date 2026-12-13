@@ -5,19 +5,17 @@ Public tooling for authoring KDataForge packs in VS Code.
 - VS Code language support, diagnostics and quick fixes
 - Rust validator and `kdf` CLI
 - Codex class lookup backed by `.kdfdata` reflection exports
-- KDataForgeJS types, CLI, snippets and project actions
 
 Extension ID: `kmods.kdataforge`.
 
 ## Channels
 
-| Branch | VS Code Marketplace | npm packages |
-| --- | --- | --- |
-| `dev` | Experimental pre-release | prerelease version, npm dist-tag `beta` |
-| `main` | Stable release | stable version, npm dist-tag `latest` |
+| Branch | VS Code Marketplace |
+| --- | --- |
+| `dev` | Experimental pre-release |
+| `main` | Stable release |
 
-Versions follow KMods: `<year>.<calendar quarter>.<GitHub run number>`. Development npm versions add
-`-beta.0`. Source manifests use `9999.9.9` until CI applies an exact release version.
+Versions follow KMods: `<year>.<calendar quarter>.<GitHub run number>`. Source manifests use `9999.9.9` until CI applies an exact release version.
 
 ## Build
 

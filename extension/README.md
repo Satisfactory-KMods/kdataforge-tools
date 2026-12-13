@@ -1,6 +1,6 @@
 # KDataForge Tools
 
-Language support, linting, Codex and typed KDataForgeJS authoring for VS Code.
+Language support, linting, and Codex for VS Code.
 
 ## Commands
 
@@ -8,7 +8,6 @@ Language support, linting, Codex and typed KDataForgeJS authoring for VS Code.
 - **KDataForge: Insert Class Reference** inserts a selected class path.
 - **KDataForge: Lint File/Project** runs the bundled Rust validator.
 - **KDataForge: Switch Datapack** binds a `.kdfdata` export.
-- **KDataForgeJS: Create Project Here/Create Script** creates typed authoring files.
 
 YAML completion, hover and diagnostics accept both `properties:` lists and mappings. Mapping keys
 are property paths; a plain value means `set`. An indented `$op: append` with `value:` selects another

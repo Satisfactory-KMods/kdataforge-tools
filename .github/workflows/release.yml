@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the built artifacts to Marketplace and npm
+        description: Publish the built artifacts to Visual Studio Marketplace
         type: boolean
         required: true
         default: false
@@ -22,7 +22,6 @@ jobs:
     runs-on: arc-runner-set
     outputs:
       channel: ${{ steps.channel.outputs.value }}
-      package_version: ${{ steps.version.outputs.package }}
       extension_version: ${{ steps.version.outputs.extension }}
     steps:
       - name: Accept only dev or main
@@ -42,7 +41,6 @@ jobs:
         shell: bash
         run: |
           channel='${{ steps.channel.outputs.value }}'
-          echo "package=$(node scripts/version.mjs --channel "$channel")" >> "$GITHUB_OUTPUT"
           echo "extension=$(node scripts/version.mjs --channel "$channel" --extension)" >> "$GITHUB_OUTPUT"
 
   package-extension:
@@ -90,30 +88,6 @@ jobs:
           path: ${{ runner.temp }}/kmods.kdataforge-${{ needs.version.outputs.extension_version }}-${{ matrix.target }}.vsix
           if-no-files-found: error
 
-  package-npm:
-    needs: version
-    runs-on: arc-runner-set
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with: { fetch-depth: 0 }
-      - uses: pnpm/action-setup@v4
-        with: { version: 10.12.4 }
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: node scripts/version.mjs --channel ${{ needs.version.outputs.channel }} --apply
-      - run: pnpm --filter @sf-kmods/kdataforgejs build
-      - run: pnpm --filter @sf-kmods/kdataforgejs-cli build
-      - run: pnpm --filter @sf-kmods/kdataforgejs pack --pack-destination "$RUNNER_TEMP/npm"
-      - run: pnpm --filter @sf-kmods/kdataforgejs-cli pack --pack-destination "$RUNNER_TEMP/npm"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kdataforge-npm-${{ needs.version.outputs.package_version }}
-          path: ${{ runner.temp }}/npm/*.tgz
-          if-no-files-found: error
-
   publish-extension:
     if: inputs.publish
     needs: [version, package-extension]
@@ -136,29 +110,3 @@ jobs:
           mapfile -t files < <(find "$RUNNER_TEMP/vsix" -type f -name '*.vsix' -print | sort)
           test "${#files[@]}" -eq 2
           for file in "${files[@]}"; do npx --yes @vscode/vsce@4.0.0 publish --packagePath "$file"; done
-
-  publish-npm:
-    if: inputs.publish
-    needs: [version, package-npm]
-    runs-on: arc-runner-set
-    environment: npm-publish
-    steps:
-      - uses: actions/download-artifact@v5
-        with:
-          name: kdataforge-npm-${{ needs.version.outputs.package_version }}
-          path: ${{ runner.temp }}/npm
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-      - name: Publish exact npm tarballs
-        shell: bash
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          set -euo pipefail
-          tag='${{ needs.version.outputs.channel }}'
-          if [ "$tag" = stable ]; then tag=latest; fi
-          mapfile -t files < <(find "$RUNNER_TEMP/npm" -type f -name '*.tgz' -print | sort)
-          test "${#files[@]}" -eq 2
-          for file in "${files[@]}"; do npm publish "$file" --access public --tag "$tag"; done

@@ -37,48 +37,7 @@ importers:
         specifier: 5.7.3
         version: 5.7.3
 
-  packages/kdataforgejs-cli:
-    dependencies:
-      '@biomejs/js-api':
-        specifier: 6.1.0
-        version: 6.1.0(@biomejs/wasm-nodejs@2.6.3)
-      '@biomejs/wasm-nodejs':
-        specifier: 2.6.3
-        version: 2.6.3
-      '@sf-kmods/kdataforgejs':
-        specifier: workspace:^
-        version: link:../kdataforgejs-types
-      typescript:
-        specifier: '>=5.7.3 <6'
-        version: 5.7.3
-      yaml:
-        specifier: ^2.6.1
-        version: 2.9.1
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.20.5
-
-  packages/kdataforgejs-types: {}
-
 packages:
-
-  '@biomejs/js-api@6.1.0':
-    resolution: {integrity: sha512-u5njUR64aeH5y3/fXYe11S6jBjfxoiEelp5jM5FlxMorIEEKyW9KiX3iIo1Tg3GUV9tV1mc+oP6IMUYVuv0FZg==}
-    peerDependencies:
-      '@biomejs/wasm-bundler': ^2.6.0
-      '@biomejs/wasm-nodejs': ^2.6.0
-      '@biomejs/wasm-web': ^2.6.0
-    peerDependenciesMeta:
-      '@biomejs/wasm-bundler':
-        optional: true
-      '@biomejs/wasm-nodejs':
-        optional: true
-      '@biomejs/wasm-web':
-        optional: true
-
-  '@biomejs/wasm-nodejs@2.6.3':
-    resolution: {integrity: sha512-DPI9t7DcsR+FPEUrhCIXfejI2j6dJ1NuKW8ke6tBVnCunTzDPvQpsuSvGJhaqsuOHc0U413MrB0/DDGM/+fiKw==}
 
   '@esbuild/aix-ppc64@0.25.12':
     resolution: {integrity: sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA==}
@@ -290,12 +249,6 @@ packages:
     hasBin: true
 
 snapshots:
-
-  '@biomejs/js-api@6.1.0(@biomejs/wasm-nodejs@2.6.3)':
-    optionalDependencies:
-      '@biomejs/wasm-nodejs': 2.6.3
-
-  '@biomejs/wasm-nodejs@2.6.3': {}
 
   '@esbuild/aix-ppc64@0.25.12':
     optional: true
