@@ -58,6 +58,34 @@ fn lifecycle_actions_do_not_claim_class_defaults_are_live_actor_matches() {
 }
 
 #[test]
+fn target_exclusions_leave_descendants_and_independent_scopes_eligible() {
+    let base = "/Script/Test.Base";
+    let parent = "/Game/Parent.Parent_C";
+    let child = "/Game/Child.Child_C";
+    let (_file, index) = archive(
+        &[
+            json!({"path":base,"kind":"native","properties":[]}),
+            json!({"path":parent,"kind":"blueprint","super":base,"properties":[]}),
+            json!({"path":child,"kind":"blueprint","super":parent,"properties":[]}),
+        ],
+        None,
+    );
+    let mut entry = json!({
+        "target":[base,parent], "applyToSubclasses":true, "applyToSpawnedActors":true,
+        "excludeTargetClasses":[base,parent.to_ascii_lowercase(),"/Optional/Mod.Mod_C"]
+    });
+    let result = affected_elements(&index, "cdo", &entry, 100);
+    assert_eq!(result.matched_count, 1);
+    assert_eq!(result.matches[0].path, child);
+    entry["ofClass"] = json!(base);
+    entry["classType"] = json!("blueprint");
+    entry["matchAssets"] = json!(false);
+    let additive = affected_elements(&index, "cdo", &entry, 100);
+    assert_eq!(additive.matched_count, 2);
+    assert!(additive.matches.iter().any(|m| m.path == parent));
+}
+
+#[test]
 fn identity_filters_use_exported_kind_and_exclude_only_exact_class() {
     let native = "/Script/Test.Base";
     let parent = "/Game/Parent.Parent_C";

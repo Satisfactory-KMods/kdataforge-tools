@@ -16,6 +16,7 @@ pub(crate) const CLASS_KEYS: &[&str] = &[
     "target",
     "ofClass",
     "excludeClasses",
+    "excludeTargetClasses",
     "allAssetsOfClass",
     "parent",
     "class",

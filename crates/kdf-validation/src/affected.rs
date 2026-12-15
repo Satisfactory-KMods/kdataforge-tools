@@ -492,15 +492,31 @@ pub fn affected_elements(
         entry.get("class")
     };
     if let Some(value) = target {
+        let excluded = entry
+            .get("excludeTargetClasses")
+            .filter(|_| root_type == "cdo")
+            .and_then(Value::as_array);
+        let is_excluded = |class: &str| {
+            excluded.is_some_and(|paths| {
+                paths
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .any(|path| path.eq_ignore_ascii_case(class))
+            })
+        };
         if let Some(paths) = strings(Some(value)) {
             for path in paths {
                 if let Some(class) = index.class_path(path) {
-                    add(class, true, "Direct target", Some(class));
+                    if !is_excluded(class) {
+                        add(class, true, "Direct target", Some(class));
+                    }
                     if root_type == "cdo"
                         && entry.get("applyToSubclasses").and_then(Value::as_bool) == Some(true)
                     {
                         for child in index.descendants(class, false) {
-                            add(child, true, "Subclass of target", Some(child));
+                            if !is_excluded(child) {
+                                add(child, true, "Subclass of target", Some(child));
+                            }
                         }
                     }
                 } else if let Some(asset) = index.find_asset(path) {

@@ -2,6 +2,30 @@ use kdf_validation::{validate_document, LintOptions};
 use std::path::Path;
 
 #[test]
+fn target_class_exclusions_require_explicit_targets_and_exact_paths() {
+    let target = "target: /Script/Test.Base";
+    for (selector, excluded, valid) in [
+        (target, "[/Game/A.A_C, /Script/Test.Base, /KDataForge/Gen/MkPlusSFPlus.Gen_Build]", true),
+        ("target: [/Script/Test.Base]\n    applyToSpawnedActors: true\n    actorSelector: {tags: Test}", "[/Game/A.A_C]", true),
+        ("ofClass: /Script/Test.Base\n    classType: native", "[/Script/Test.Base]", false),
+        ("allAssetsOfClass: /Script/Test.Base", "[/Game/A.A_C]", false),
+        (target, "/Game/A.A_C", false),
+        (target, "[]", false),
+        (target, "[null]", false),
+        (target, "[/Game/A.A_C, 'A_C']", false),
+        (target, "['/Game/*.A_C']", false),
+        (target, "['/Game/A.A?C']", false),
+        (target, "[/Game/A]", false),
+        (target, "[/Game//A.A_C]", false),
+    ] {
+        let text = format!("type: cdo\npatches:\n  - {selector}\n    excludeTargetClasses: {excluded}\n    properties:\n      - path: mValue\n        value: 1\n");
+        let result = validate_document(Path::new("target.cdo.yml"), &text, &LintOptions::default()).unwrap();
+        let errors: Vec<_> = result.diagnostics.iter().filter(|d| d.code.starts_with("schema.")).collect();
+        assert_eq!(errors.is_empty(), valid, "{text}: {errors:?}");
+    }
+}
+
+#[test]
 fn class_identity_filters_validate_types_and_require_scope() {
     for (selector, valid) in [
         ("ofClass: /Script/Test.Base\n    classType: blueprint", true),

@@ -30,11 +30,19 @@ allOf:
                   - required: [properties]
                   - required: [actorAction]
           allOf:
+            - if: { required: [excludeTargetClasses] }
+              then: { required: [target] }
             - $ref: https://raw.githubusercontent.com/Satisfactory-KMods/KDataForge-Linter/main/src/kdataforge_linter/schemas/common.schema.yml#/$defs/scopeFilters
             - $ref: https://raw.githubusercontent.com/Satisfactory-KMods/KDataForge-Linter/main/src/kdataforge_linter/schemas/common.schema.yml#/$defs/scopeNeedsOfClass
           properties:
             target:
               $ref: https://raw.githubusercontent.com/Satisfactory-KMods/KDataForge-Linter/main/src/kdataforge_linter/schemas/common.schema.yml#/$defs/stringOrList
+            excludeTargetClasses:
+              type: array
+              minItems: 1
+              items:
+                type: string
+                pattern: '^/(?:[A-Za-z0-9_+-]+/)+[A-Za-z0-9_+-]+\.[A-Za-z0-9_+-]+$'
             allAssetsOfClass:
               $ref: https://raw.githubusercontent.com/Satisfactory-KMods/KDataForge-Linter/main/src/kdataforge_linter/schemas/common.schema.yml#/$defs/nonEmptyString
             applyToSubclasses: { type: boolean, default: false }

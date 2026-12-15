@@ -2244,6 +2244,27 @@ kinds:
                     $op: multiply
                     value: 0.75
       docs: "features/targeting#allassetsofclass-every-asset-of-a-class"
+    "patches[].excludeTargetClasses":
+      summary: "Skip exact classes selected through an explicit target."
+      description: >-
+        Requires `target`. List one or more absolute class paths without wildcards.
+        Paths are compared case-insensitively without loading optional classes.
+        Each target class, derived class and spawned actor is checked independently.
+        Descendants remain eligible. Direct object targets and matches from
+        `ofClass` or `allAssetsOfClass` are unaffected.
+      type: "list of class paths"
+      examples:
+        - title: Keep a custom extractor's own multiplier
+          yaml: |
+            type: cdo
+            patches:
+              - target: /Script/FactoryGame.FGBuildableResourceExtractor
+                applyToSubclasses: true
+                excludeTargetClasses:
+                  - /Example/Build_Custom.Build_Custom_C
+                properties:
+                  mExtractMultiplier: 2
+      docs: "features/targeting"
     "patches[].applyToSubclasses":
       summary: "Also patches every class derived from the target."
       description: >-
