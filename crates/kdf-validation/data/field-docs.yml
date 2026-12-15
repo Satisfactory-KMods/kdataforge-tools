@@ -2050,6 +2050,16 @@ kinds:
             actions:
               - log: World ready
       docs: "features/event-rules"
+    "rules[].actions[].reconcileRecipe":
+      summary: "Match recipe availability to purchased schematics."
+      description: "Use worldReady, once false and at least one prerequisite. Do not mix with other action types."
+      type: "recipe class"
+      examples:
+        - title: Require all purchases
+          partial: true
+          yaml: |
+            reconcileRecipe: /Example/Recipe_Pump.Recipe_Pump_C
+      docs: "features/conditions-and-packs#compatibility-with-legacy-classes"
     "rules[].actions[].unlockSchematic":
       summary: "Grant a concrete schematic; already purchased schematics are skipped."
       description: "The game must allow the grant. An already purchased schematic is a successful no-op."
@@ -4335,6 +4345,63 @@ kinds:
             dependencies:
               - KDFSample
       docs: "features/conditions-and-packs#packyml-the-pack-manifest"
+    "preloadClasses":
+      summary: "Load classes before applying patches."
+      description: "Only active packs preload classes. Use conditions for optional dependencies."
+      type: "list of class paths"
+      examples:
+        - title: Configure preloadClasses
+          partial: true
+          yaml: |
+            preloadClasses:
+              - /Example/Build_Pump.Build_Pump_C
+      docs: "features/conditions-and-packs#compatibility-with-legacy-classes"
+    "classRedirects":
+      summary: "Redirect legacy Blueprint class paths to generated IDs."
+      description: "The legacy mount must be absent. Generated targets must belong to this pack."
+      type: "map"
+      examples:
+        - title: Configure classRedirects
+          partial: true
+          yaml: |
+            classRedirects:
+              /Legacy/Build_Pump.Build_Pump_C: Pump
+      docs: "features/conditions-and-packs#compatibility-with-legacy-classes"
+    "classRedirects.*":
+      summary: "Generated class ID for this old class path."
+      description: "The legacy mount must be absent. Generated targets must belong to this pack."
+      type: "id"
+      examples:
+        - title: Configure classRedirects
+          partial: true
+          yaml: |
+            classRedirects:
+              /Legacy/Build_Pump.Build_Pump_C: Pump
+      docs: "features/conditions-and-packs#compatibility-with-legacy-classes"
+    "classPatchExclusions":
+      summary: "Protect exact children from inherited class patches."
+      description: "Each base class maps to excluded class paths. Explicit targets and other children remain eligible."
+      type: "map"
+      examples:
+        - title: Configure classPatchExclusions
+          partial: true
+          yaml: |
+            classPatchExclusions:
+              /Script/FactoryGame.FGBuildableWaterPump:
+                - /Example/Build_Pump.Build_Pump_C
+      docs: "features/conditions-and-packs#compatibility-with-legacy-classes"
+    "classPatchExclusions.*":
+      summary: "Exact class paths excluded for this base class."
+      description: "Each base class maps to excluded class paths. Explicit targets and other children remain eligible."
+      type: "list of paths"
+      examples:
+        - title: Configure classPatchExclusions
+          partial: true
+          yaml: |
+            classPatchExclusions:
+              /Script/FactoryGame.FGBuildableWaterPump:
+                - /Example/Build_Pump.Build_Pump_C
+      docs: "features/conditions-and-packs#compatibility-with-legacy-classes"
     redirects:
       summary: "Maps renamed generated ids to their new ids."
       description: >-

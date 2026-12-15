@@ -33,11 +33,26 @@ allOf:
                 type: object
                 additionalProperties: false
                 properties:
+                  reconcileRecipe: { type: string, minLength: 1, pattern: '\S' }
                   unlockSchematic: { type: string, minLength: 1, pattern: '\S' }
                   log: { type: string, minLength: 1, maxLength: 2048, pattern: '\S' }
                 oneOf:
                   - required: [unlockSchematic]
                   - required: [log]
+                  - required: [reconcileRecipe]
+          allOf:
+            - if:
+                properties:
+                  actions:
+                    contains: { required: [reconcileRecipe] }
+              then:
+                required: [once, requiresSchematics]
+                properties:
+                  event: { const: worldReady }
+                  once: { const: false }
+                  requiresSchematics: { minItems: 1 }
+                  actions:
+                    items: { required: [reconcileRecipe] }
           if:
             properties:
               event: { const: worldReady }

@@ -58,6 +58,22 @@ properties:
     type: object
     additionalProperties:
       $ref: https://raw.githubusercontent.com/Satisfactory-KMods/KDataForge-Linter/main/src/kdataforge_linter/schemas/common.schema.yml#/$defs/token
+  preloadClasses:
+    type: array
+    uniqueItems: true
+    items: { type: string, pattern: '^/[^ ]+\.[^ ]+$' }
+  classRedirects:
+    type: object
+    propertyNames: { pattern: '^/[^/ ]+/[^ ]+\.[^ ]+_C$' }
+    additionalProperties: { type: string, pattern: '^[A-Za-z0-9_]+$' }
+  classPatchExclusions:
+    type: object
+    propertyNames: { pattern: '^/[^ ]+\.[^ ]+$' }
+    additionalProperties:
+      type: array
+      uniqueItems: true
+      minItems: 1
+      items: { type: string, pattern: '^/[^ *?]+\.[^ *?]+$' }
   scripts:
     description: Explicit runtime script entries. IDs are generated; capabilities belong in TypeScript meta.
     type: array
